@@ -45,3 +45,7 @@ section h1 { color: #18497a; }
 - docs/ に手元用の発表原稿と、依頼時の構成案・品質検査を保存します。作業用 .work/ と .preview-* は公開対象外です。
 
 [MITライセンス](LICENSE)。[Tsuboi-coder/marp-styles](https://github.com/Tsuboi-coder/marp-styles) 由来のCSSは[元の著作権表示とライセンス](assets/themes/LICENSE)を保持します。
+
+## 完成品だけを手元に残す場合
+
+[非公開保管の手順](references/archive.md)で個人設定を作成すると、完成後に編集素材や検査用データを別の非公開リポジトリに保管できます。Git と GitHub の読み書き権限が必要です。配布時は無効です。設定ファイルや実際の案件をスキルのリポジトリに含めないでください。
