@@ -38,7 +38,7 @@ try {
   const slides = await page.$$('section[data-theme]')
   if (!slides.length) throw Error('No Marp slides found')
   const warnings = []
-  if (expected && slides.length !== Number(expected)) warnings.push('Expected ' + expected + ' slides')
+  if (expected && slides.length !== Number(expected)) warnings.push('Expected ' + expected + ' slides, got ' + slides.length)
   for (const [i, slide] of slides.entries()) {
     const issues = await slide.evaluate((s, allowed) => {
       const errors = []
@@ -46,6 +46,32 @@ try {
       if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) errors.push('overflow')
       for (const img of s.querySelectorAll('img')) if (!img.naturalWidth) errors.push('missing image')
       const box = s.getBoundingClientRect()
+      const title = s.querySelector(':scope > h1')
+      if (title && !s.matches('.cover,.section-title,.center-message,.statement')) {
+        const range = document.createRange()
+        const nodes = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+        const centers = []
+        while (nodes.nextNode()) {
+          range.selectNodeContents(nodes.currentNode)
+          for (const rect of range.getClientRects()) {
+            if (rect.width && rect.height) centers.push(rect.top + rect.height / 2)
+          }
+        }
+        if (centers.length && Math.max(...centers) - Math.min(...centers) >
+          parseFloat(getComputedStyle(title).fontSize) * 0.75) errors.push('multiline heading')
+        const heading = title.getBoundingClientRect()
+        for (const body of s.children) {
+          if (body === title || body.matches('header,footer,style,script,.slide-kicker')) continue
+          const r = body.getBoundingClientRect()
+          if (Math.min(r.bottom, heading.bottom) - Math.max(r.top, heading.top) > 2 &&
+              Math.min(r.right, heading.right) - Math.max(r.left, heading.left) > 2)
+            errors.push('heading overlaps ' + body.tagName)
+        }
+      }
+      for (const el of s.querySelectorAll('pre,td,th,.lt-step,.lt-card')) {
+        if (el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+          errors.push('horizontal overflow: ' + el.tagName)
+      }
       for (const el of s.querySelectorAll('h1,h2,h3,p,li,td,th,img,pre')) {
         const r = el.getBoundingClientRect()
         if (r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1 || r.top < box.top - 1)

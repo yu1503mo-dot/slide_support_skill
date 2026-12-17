@@ -5,6 +5,23 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+test('flags heading wraps, overlap, cropped code and a wrong page count', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-'))
+  const input = join(dir, 'check.md')
+  writeFileSync(input, [
+    '---', 'marp: true', 'theme: theme2_lin', '---', '',
+    '# Title<br>second line', '',
+    '<p style="margin-top:-65px">Overlapping text</p>', '',
+    '<pre style="width:100px;white-space:pre;overflow:hidden">' + 'W'.repeat(80) + '</pre>'
+  ].join('\n'))
+  const run = spawnSync(process.execPath, ['scripts/render.mjs', input, dir, '2'], { encoding: 'utf8' })
+  assert.equal(run.status, 2, run.stderr + run.stdout)
+  const report = JSON.parse(readFileSync(join(dir, 'check.json')))
+  for (const message of ['Expected 2 slides, got 1', 'Slide 1: multiline heading',
+    'Slide 1: heading overlaps P', 'Slide 1: horizontal overflow: PRE'])
+    assert.ok(report.warnings.includes(message), JSON.stringify(report))
+})
+
 for (const theme of ['theme1_base', 'theme2_lin']) {
   test(theme + ' renders two pages and catches a missing image', () => {
     const dir = mkdtempSync(join(tmpdir(), 'marp test-'))
