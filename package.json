@@ -1,16 +1,19 @@
 {
   "name": "marp-slide-creator",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "render": "node scripts/render.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "themes": "node scripts/themes.mjs",
+    "build": "node scripts/build.mjs"
   },
   "dependencies": {
     "@marp-team/marp-cli": "4.5.1",
+    "js-yaml": "5.6.0",
     "puppeteer-core": "24.43.1"
   }
 }

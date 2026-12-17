@@ -5,6 +5,20 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+test('bundled lesson renders three pages without warnings', () => {
+  const dir = mkdtempSync(join(tmpdir(), '授業 見本-'))
+  const run = spawnSync(process.execPath, ['scripts/render.mjs', 'examples/demo.md', dir, '3'], { encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr + run.stdout)
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'demo.json'))), { count: 3, warnings: [] })
+  assert.ok(readFileSync(join(dir, 'demo.html'), 'utf8').includes('図書館の貸出記録'))
+  assert.equal(readFileSync(join(dir, 'demo.pdf')).subarray(0, 4).toString(), '%PDF')
+  for (const n of [1, 2, 3]) {
+    const png = readFileSync(join(dir, 'demo-' + n + '.png'))
+    assert.equal(png.readUInt32BE(16), 1280)
+    assert.equal(png.readUInt32BE(20), 720)
+  }
+})
+
 test('flags heading wraps, overlap, cropped code and a wrong page count', () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-'))
   const input = join(dir, 'check.md')

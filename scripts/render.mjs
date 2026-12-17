@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { resolve, dirname, join, basename, extname } from 'node:path'
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import { resolve, dirname, join, basename, extname, relative } from 'node:path'
+import { select } from './themes.mjs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import puppeteer from 'puppeteer-core'
 
@@ -15,11 +16,17 @@ const stem = basename(input, extname(input))
 mkdirSync(out, { recursive: true })
 const html = join(out, stem + '.html')
 const cli = join(root, 'node_modules/@marp-team/marp-cli/marp-cli.js')
-const themes = ['base-design', 'theme1_base', 'theme2_lin']
+const { name, themes, dir } = select(input)
 const result = spawnSync(process.execPath, [cli, input, '--no-config', '--html',
-  ...themes.flatMap(t => ['--theme-set', join(root, 'assets/themes', t + '.css')]),
+  ...themes.flatMap(t => ['--theme-set', join(dir, t + '.css')]),
   '-o', html], { stdio: 'inherit', cwd: root })
 if (result.error || result.status !== 0) throw result.error ?? Error('Marp failed')
+if (process.argv.includes('--project')) {
+  const prefix = relative(out, dirname(input)).replaceAll('\\', '/') + '/'
+  const sourceHtml = readFileSync(html, 'utf8')
+  writeFileSync(html, sourceHtml.replace(/(<img\b[^>]*?\bsrc=["'])(?:\.\/)?images\//gi,
+    (_, tag) => tag + prefix + 'images/'))
+}
 
 const executablePath = [process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -28,7 +35,16 @@ const executablePath = [process.env.CHROME_PATH,
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'
 ].find(p => p && existsSync(p))
 if (!executablePath) throw Error('Set CHROME_PATH to your Chromium executable')
-const browser = await puppeteer.launch({ executablePath, args: ['--disable-crashpad-for-testing'] })
+let browser
+try {
+  browser = await puppeteer.launch({ executablePath, args: ['--disable-crashpad-for-testing'] })
+} catch (error) {
+  console.error('ブラウザ起動失敗:', executablePath, error.message)
+  console.error('生成済みHTML:', html)
+  console.error('今回のPDF・PNG・検査結果は未生成です。')
+  process.exit(3)
+}
+console.log('Browser:', await browser.version(), executablePath)
 try {
   const page = await browser.newPage()
   await page.setViewport({ width: 1280, height: 720 })
@@ -37,6 +53,8 @@ try {
   await page.evaluate(async () => { await document.fonts.ready })
   const slides = await page.$$('section[data-theme]')
   if (!slides.length) throw Error('No Marp slides found')
+  if (await page.evaluate(id => [...document.querySelectorAll('section[data-theme]')]
+    .some(s => s.dataset.theme !== id), name)) throw Error('テーマの適用に失敗: ' + name)
   const warnings = []
   if (expected && slides.length !== Number(expected)) warnings.push('Expected ' + expected + ' slides, got ' + slides.length)
   for (const [i, slide] of slides.entries()) {
@@ -78,7 +96,7 @@ try {
           errors.push('outside slide: ' + el.tagName)
       }
       return [...new Set(errors)]
-    }, themes)
+    }, [name])
     for (const issue of issues) warnings.push('Slide ' + (i + 1) + ': ' + issue)
     await slide.screenshot({ path: join(out, stem + '-' + (i + 1) + '.png') })
   }

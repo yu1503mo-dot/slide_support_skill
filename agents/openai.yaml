@@ -1,4 +1,4 @@
 interface:
   display_name: "Marp スライド工房"
-  short_description: "用途と対話の進め方を選び、見本を確認しながらMarp資料を作成・改訂します"
+  short_description: "発表原稿から枚数と情報密度を設計し、一括制作・設計確認・比較選択でMarp資料を作ります"
   default_prompt: "$marp-slide-creator で発表資料を作りたいので、対話の進め方を選ばせてください。"
