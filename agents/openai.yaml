@@ -1,0 +1,4 @@
+interface:
+  display_name: "Marp スライド工房"
+  short_description: "用途と対話の進め方を選び、見本を確認しながらMarp資料を作成・改訂します"
+  default_prompt: "$marp-slide-creator で発表資料を作りたいので、対話の進め方を選ばせてください。"
