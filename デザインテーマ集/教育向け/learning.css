@@ -1,0 +1,12 @@
+/* @theme learning */
+@import "base-design";
+/*
+主な用途：教育向け
+その他の用途：ビジネス
+印象：親しみ
+得意な表現：問い・説明
+注意点：重要語だけを強調
+*/
+section {--paper:#f1f7ff;--ink:#15345c;--accent:#134fa2;--lt-accent:#134fa2;--lt-accent-strong:#134fa2;--lt-ink:#15345c;--lt-background:#f1f7ff;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic",Meiryo,sans-serif}
+section h1,section strong{color:var(--accent)}
+:is(.vtitle,h1):after{content:"";display:block;width:100px;height:9px;margin-top:18px;border-radius:8px;background:#3978cf}.vvalue,.vlabel{background:linear-gradient(transparent 72%,#c6e3ff 72%);width:fit-content}

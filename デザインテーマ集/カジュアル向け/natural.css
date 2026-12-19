@@ -1,0 +1,12 @@
+/* @theme natural */
+@import "base-design";
+/*
+主な用途：カジュアル向け
+その他の用途：教育
+印象：温かい
+得意な表現：写真・引用
+注意点：複雑な表
+*/
+section {--paper:#fff9eb;--ink:#472e23;--accent:#753b19;--lt-accent:#753b19;--lt-accent-strong:#753b19;--lt-ink:#472e23;--lt-background:#fff9eb;background:var(--paper);color:var(--ink);font-family:Meiryo,sans-serif}
+section h1,section strong{color:var(--accent)}
+:is(.vtitle,h1){width:fit-content;background:linear-gradient(transparent 76%,#f7cd55 76%)}.vquote{font-family:"Yu Mincho",serif}.vnote{border-top:2px dotted #c29b64;padding-top:10px}

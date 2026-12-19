@@ -1,3 +1,7 @@
+import {createHash} from 'node:crypto'
+import {figure} from './figures.mjs'
+import {deck,check} from './layout.mjs'
+import {audit} from './audit.mjs'
 import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, mkdtempSync, readdirSync } from 'node:fs'
 import { join, resolve, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -44,6 +48,7 @@ function report(plan, result) {
   const labels = ['重なり・領域','文字','配色・整列','画像・数式','表記','原稿照合','論理','中心メッセージ','時間・枚数','ファイル']
   return ['# 品質検査', 'ページ数 '+result.count, '## 自動検査',
     ...(result.warnings.length ? result.warnings : ['描画スクリプトの警告なし']),
+    ...(result.inspection?['## ページ別確認',...result.inspection.map(r=>'p.'+r.page+' '+r.status+' '+r.reason+' '+r.findings.map(f=>f.id+' '+f.what).join(' / '))]:[]),
     '## 個別確認',...labels.map((name,i)=>{
       const id = 'ABCDEFGHIJ'[i]
       return '- '+id+' '+name+'　'+(plan.review?.[id] || '未確認')
@@ -56,30 +61,67 @@ function build(project) {
   const plan = JSON.parse(read(join(work,'plan.json')))
   const speech = join(work,'speech.txt')
   const hasSpeech = existsSync(speech)
+  const v2=plan.version===2
+  if(v2){
+    if(plan.count!=null)check(plan.count===plan.pages.length,'指定枚数と不一致')
+    for(const [i,p] of plan.pages.entries()){
+      p.title ||= p.question||p.answer||p.point
+      check(p.reasoning,'採用理由が必要 p.'+(i+1))
+      if(p.chart){
+        check(p.layout==='figure','図表の配置を確認')
+        const svg=figure(p.chart)
+        p.image='images/figure-'+createHash('sha256').update(svg).digest('hex').slice(0,16)+'.svg'
+        mkdirSync(path('slides/images'),{recursive:true})
+        const dest=path('slides/'+p.image)
+        if(!existsSync(dest))writeFileSync(dest,svg,{flag:'wx'})
+        else check(read(dest)===svg,'既存の素材と競合')
+      }
+      if(p.figureCount!=null)check(Number.isInteger(p.figureCount)&&p.figureCount>=0&&p.figureCount<=({低:1,中:2,高:3})[p.density],'図表上限 p.'+(i+1))
+      if(p.trials!=null)check(Number.isInteger(p.trials)&&p.trials>=0&&p.trials<=3,'修正は最大3回。確認が必要 p.'+(i+1))
+      check(!p.image||existsSync(join(project,'slides',p.image)),'必須素材なし p.'+(i+1))
+    }
+  }
   const {notes,outline,extras} = prepare(plan,hasSpeech ? read(speech) : null)
   const input = path('slides/slides.md')
-  const {themes,dir} = select(input)
+  if(v2){
+    const generated=deck(plan)
+    const revision=join(work,'generated.txt')
+    const digest=content=>createHash('sha256').update(content).digest('hex')
+    if(existsSync(input)&&(!existsSync(revision)||read(revision)!==digest(readFileSync(input))))throw Error('手書き原稿を上書きできません。別の作業コピーで実行してください')
+    mkdirSync(path('slides'),{recursive:true})
+    writeFileSync(input,generated)
+    writeFileSync(revision,digest(generated))
+  }
+  for(const str of plan.private||[]) if(str&&read(input).replace(/\s/g,'').includes(String(str).replace(/\s/g,'')))throw Error('重大 K05 非公開情報の混入')
+  const {themes,dir,paths} = select(input)
   const local = path('slides/themes')
+  const locate = file=>file==='LICENSE'?join(root,'assets/themes/LICENSE'):paths[file.slice(0,-4)]
   if (dir === bundled) {
     mkdirSync(local,{recursive:true})
     for (const id of [...themes.map(t=>t+'.css'),'LICENSE']) {
       const dest = join(local,id)
-      const from = join(bundled,id)
+      const from = locate(id)
       if (existsSync(dest) && !readFileSync(dest).equals(readFileSync(from))) throw Error('既存ファイルと競合 '+dest)
     }
-    for (const id of [...themes.map(t=>t+'.css'),'LICENSE']) copyFileSync(join(bundled,id),join(local,id))
+    for (const id of [...themes.map(t=>t+'.css'),'LICENSE']) copyFileSync(locate(id),join(local,id))
   }
   // A sibling of output keeps relative links valid in both locations.
   const stage = mkdtempSync(path('.preview-'))
   console.log('検査画像と機械検査結果',stage)
-  const run = spawnSync(process.execPath,[join(root,'scripts/render.mjs'),input,stage,String(plan.pages.length),'--project'],{stdio:'inherit'})
+  const run = spawnSync(process.execPath,[join(root,'scripts/render.mjs'),input,stage,String(plan.pages.length),'--project'],{stdio:'inherit',env:{...process.env,SLIDE_AUDIT:v2?plan.level:''}})
   if (run.status !== 0 && run.status !== 2) return run.status || 1
   const result = JSON.parse(read(join(stage,'slides.json')))
   if (result.count !== plan.pages.length) throw Error('設計と描画枚数が一致しません')
   const pdf = readFileSync(join(stage,'slides.pdf')).toString('latin1')
   if (!pdf.startsWith('%PDF') || !pdf.includes('%%EOF') || (pdf.match(/\/Type\s*\/Page\b/g)||[]).length !== result.count)
     throw Error('PDFの形式・枚数を確認してください')
-  if (result.warnings.length && !process.argv.includes('--reviewed')) {
+  if(v2){
+    const record=audit(plan,hasSpeech?read(speech):'',stage,work,result)
+    result.inspection=record.review
+    const open=[...'ABCDEFGHIJ'].filter(key=>!plan.review?.[key]?.trim()||/未確認|要修正/.test(plan.review[key]))
+    if(record.stop.length||record.issues.length||open.length){console.error('検査記録を確認。未完了',open);return 2}
+  }
+  if (!v2 && result.warnings.length && !process.argv.includes('--reviewed')) {
     console.error('警告の確認が必要です。完成品は更新していません')
     return 2
   }
@@ -107,7 +149,7 @@ function build(project) {
   }
   for (const file of files) copyFileSync(join(stage,file),join(output,file))
   save(work,'latest.json',JSON.stringify({preview:basename(stage),...result},null,2))
-  return run.status
+  return v2?0:run.status
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

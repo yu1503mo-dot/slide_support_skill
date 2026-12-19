@@ -1,0 +1,12 @@
+/* @theme business */
+@import "base-design";
+/*
+主な用途：ビジネス向け
+その他の用途：学術
+印象：明快
+得意な表現：結論・数値
+注意点：単位を数値と近接
+*/
+section {--paper:white;--ink:#202c36;--accent:#006b62;--lt-accent:#006b62;--lt-accent-strong:#006b62;--lt-ink:#202c36;--lt-background:white;background:var(--paper);color:var(--ink);font-family:"Yu Gothic",Meiryo,sans-serif}
+section h1,section strong{color:var(--accent)}
+:is(.vtitle,h1){border-left:12px solid var(--accent);padding-left:24px}.vfocus{color:var(--accent)}

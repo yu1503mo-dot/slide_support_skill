@@ -1,0 +1,12 @@
+/* @theme academic */
+@import "base-design";
+/*
+主な用途：学術向け
+その他の用途：教育
+印象：端正
+得意な表現：図表・注記
+注意点：投影時の細線
+*/
+section {--paper:white;--ink:#172d49;--accent:#234e7b;--lt-accent:#234e7b;--lt-accent-strong:#234e7b;--lt-ink:#172d49;--lt-background:white;background:var(--paper);color:var(--ink);font-family:"Yu Gothic Medium",Meiryo,sans-serif}
+section h1,section strong{color:var(--accent)}
+:is(.vtitle,h1),.vfocus,.vvalue{font-family:"Yu Mincho",serif}:is(.vtitle,h1){border-bottom:3px solid;padding-bottom:16px}

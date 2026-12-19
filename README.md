@@ -12,6 +12,12 @@
 
 新規資料では投影用・配布閲覧用・投影配布兼用のいずれかを指定します。番号での返答も可能です。原稿の改善は依頼時のみ行い、採用を待ちます。詳細は[対話と設計](references/dialogue.md)を参照してください。
 
+## v2.0
+
+[制作と検査](references/v2.md) ｜ [共通見本](デザイン見本集/README.md)
+
+新規制作のPDF照合には Python と pypdfium2・Pillow が必要です。SLIDE_PYTHON で利用するPythonを指定できます。未指定時は手元のCodex用Python、次にpythonを探します。
+
 ## ローカル導入
 
 Node.js 22以上、npm、Chrome系ブラウザ、日本語フォントを使用します。このフォルダを個人用スキルの marp-slide-creator に配置し、フォルダ内で次を実行します。既に依存パッケージがある場合の再導入は不要です。
@@ -26,12 +32,12 @@ Codexの新しいチャットで $marp-slide-creator を呼び出します。Win
 
 ## CSSを追加する
 
-assets/themes/research-blue.css など、ファイル名とテーマ名をそろえて保存します。
+デザインテーマ集/学術向け/research-blue.css など、ファイル名とテーマ名をそろえて保存します。
 
 ```css
 /* @theme research-blue */
 @import 'base-design';
-section h1 { color: #18497a; }
+section .vtitle, section h1 { color: #18497a; }
 ```
 
 設定ファイルは不要です。継承元はテーマ名で指定します。共通見本は node scripts/themes.mjs build/previews で生成できます。GitHubからの取り込みは明示的な[更新依頼](references/update.md)時のみ行います。

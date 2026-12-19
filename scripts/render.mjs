@@ -1,3 +1,6 @@
+import {fitPages} from './typography.mjs'
+import {inspect} from './inspect.mjs'
+import {levels} from './layout.mjs'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve, dirname, join, basename, extname, relative } from 'node:path'
@@ -16,9 +19,9 @@ const stem = basename(input, extname(input))
 mkdirSync(out, { recursive: true })
 const html = join(out, stem + '.html')
 const cli = join(root, 'node_modules/@marp-team/marp-cli/marp-cli.js')
-const { name, themes, dir } = select(input)
+const { name, themes, paths } = select(input)
 const result = spawnSync(process.execPath, [cli, input, '--no-config', '--html',
-  ...themes.flatMap(t => ['--theme-set', join(dir, t + '.css')]),
+  ...themes.flatMap(t => ['--theme-set', paths[t]]),
   '-o', html], { stdio: 'inherit', cwd: root })
 if (result.error || result.status !== 0) throw result.error ?? Error('Marp failed')
 if (process.argv.includes('--project')) {
@@ -28,6 +31,15 @@ if (process.argv.includes('--project')) {
     (_, tag) => tag + prefix + 'images/'))
 }
 
+if(process.env.SLIDE_AUDIT&&process.argv.includes('--project')){
+  const embedded=readFileSync(html,'utf8').replace(/(<img\b[^>]*?\bsrc=")\.\.\/slides\/images\/([\w.-]+\.(png|jpeg|jpg|svg))"/gi,(_,attr,file,ext)=>{
+    const mime={jpg:'jpeg',jpeg:'jpeg',svg:'svg+xml',png:'png'}[ext.toLowerCase()]
+    const data=readFileSync(join(dirname(input),'images',file))
+    if(mime==='svg+xml'&&/<script|<foreignObject|\bon\w+\s*=|(?:href|src)\s*=\s*["'](?!#)/i.test(data.toString()))throw Error('SVG内の外部参照やスクリプトを確認')
+    return attr+'data:image/'+mime+';base64,'+data.toString('base64')+'"'
+  })
+  writeFileSync(html,embedded)
+}
 const executablePath = [process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -55,9 +67,26 @@ try {
   if (!slides.length) throw Error('No Marp slides found')
   if (await page.evaluate(id => [...document.querySelectorAll('section[data-theme]')]
     .some(s => s.dataset.theme !== id), name)) throw Error('テーマの適用に失敗: ' + name)
-  const warnings = []
+  const warnings = [], pages=[]
+  const level=process.env.SLIDE_AUDIT
+  const adjusted=await page.evaluate(fitPages)
+  if(adjusted.length){
+    const css=adjusted.map(row=>row.css).join('\n')
+    const source=readFileSync(html,'utf8')
+    if(!source.includes('</head>'))throw Error('HTMLの構造を確認')
+    writeFileSync(html,source.replace('</head>','<style>'+css+'</style></head>'))
+  }
   if (expected && slides.length !== Number(expected)) warnings.push('Expected ' + expected + ' slides, got ' + slides.length)
   for (const [i, slide] of slides.entries()) {
+    if(level){
+      const result=await slide.evaluate(inspect,levels[level])
+      const fit=adjusted.find(row=>row.page===i+1)
+      if(fit){
+        result.typography={sizes:fit.sizes,compact:fit.compact,blocked:fit.blocked}
+        if(fit.blocked)result.findings.push({level:'未確認',id:'fit',what:'文字サイズ下限で停止。原稿と枚数を保って確認してください',box:{x:0,y:0,w:1280,h:720}})
+      }
+      pages.push(result)
+    }
     const issues = await slide.evaluate((s, allowed) => {
       const errors = []
       if (!allowed.includes(s.dataset.theme)) errors.push('unknown theme')
@@ -102,8 +131,9 @@ try {
   }
   await page.pdf({ path: join(out, stem + '.pdf'), printBackground: true, preferCSSPageSize: true })
   const report = { count: slides.length, warnings }
+  if(level)report.pages=pages
   writeFileSync(join(out, stem + '.json'), JSON.stringify(report, null, 2))
-  console.log(report)
+  console.log({count:report.count,warnings})
   if (warnings.length) process.exitCode = 2
 } finally {
   await browser.close()
