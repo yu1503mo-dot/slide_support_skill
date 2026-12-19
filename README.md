@@ -18,6 +18,158 @@
 
 新規制作のPDF照合には Python と pypdfium2・Pillow が必要です。SLIDE_PYTHON で利用するPythonを指定できます。未指定時は手元のCodex用Python、次にpythonを探します。
 
+## 配置
+
+スキルの使い方は [SKILL.md](SKILL.md)、制作手順は [references/production.md](references/production.md) にあります。スライドの生成は [scripts/build.mjs](scripts/build.mjs)、品質検査は [scripts/audit.mjs](scripts/audit.mjs) が担当します。
+
+```text
+slide_support_skill/
+├── README.md
+├── SKILL.md                    Codexが参照する指示
+├── agents/openai.yaml          スキルの表示設定
+├── references/                 対話・設計・制作・保管の手順
+├── examples/demo.md            描画を試すための原稿
+├── scripts/                    生成・描画・検査のプログラム
+│   ├── build.mjs               案件の再生成
+│   ├── render.mjs              Marp原稿の描画
+│   ├── audit.mjs               品質検査
+│   ├── compare.py              PDFの照合
+│   └── themes.mjs              テーマの確認と見本の生成
+├── assets/themes/              CSSとライセンス
+├── デザインテーマ集/           用途別のCSSと一覧
+├── デザイン見本集/             共通原稿とテーマ別のプレビュー
+├── 評価・検証用データ/         判定例.json
+├── tests/                      自動テスト
+├── package.json                実行コマンドと依存パッケージ
+└── package-lock.json           依存パッケージのバージョンを固定
+```
+
+<details>
+<summary>すべてのファイルとフォルダの配置を見る</summary>
+
+`.gitkeep` は空のフォルダをGitで管理するためのファイルです。`スライド生成プログラム/` と `品質検査プログラム/` は現在このファイルのみで、実行用のコードは `scripts/` にあります。
+
+```text
+slide_support_skill/
+├── .gitignore
+├── LICENSE
+├── README.md
+├── SKILL.md
+├── agents/
+│   └── openai.yaml
+├── assets/
+│   └── themes/
+│       ├── LICENSE
+│       ├── base-design.css
+│       ├── theme1_base.css
+│       └── theme2_lin.css
+├── examples/
+│   └── demo.md
+├── package-lock.json
+├── package.json
+├── references/
+│   ├── archive.md
+│   ├── business.md
+│   ├── dialogue.md
+│   ├── education.md
+│   ├── layouts-extra.md
+│   ├── production.md
+│   ├── render.md
+│   ├── research.md
+│   ├── technical.md
+│   ├── typography.md
+│   ├── update.md
+│   └── v2.md
+├── scripts/
+│   ├── archive.mjs
+│   ├── audit.mjs
+│   ├── build.mjs
+│   ├── compare.py
+│   ├── figures.mjs
+│   ├── inspect.mjs
+│   ├── layout.css
+│   ├── layout.mjs
+│   ├── layouts-extra.css
+│   ├── layouts-extra.mjs
+│   ├── render.mjs
+│   ├── samples.mjs
+│   ├── themes.mjs
+│   └── typography.mjs
+├── tests/
+│   ├── archive.test.mjs
+│   ├── design.test.mjs
+│   ├── layouts-extra.test.mjs
+│   ├── render.test.mjs
+│   ├── typography.test.mjs
+│   └── v2.test.mjs
+├── スライド生成プログラム/
+│   └── .gitkeep
+├── デザインテーマ集/
+│   ├── カジュアル向け/
+│   │   ├── .gitkeep
+│   │   ├── natural.css
+│   │   └── 一覧.md
+│   ├── ビジネス向け/
+│   │   ├── .gitkeep
+│   │   ├── business.css
+│   │   └── 一覧.md
+│   ├── 共通基盤/
+│   │   └── base-design.css
+│   ├── 学術向け/
+│   │   ├── .gitkeep
+│   │   ├── academic.css
+│   │   └── 一覧.md
+│   ├── 教育向け/
+│   │   ├── .gitkeep
+│   │   ├── learning.css
+│   │   └── 一覧.md
+│   └── 標準テーマ/
+│       ├── theme1_base.css
+│       ├── theme2_lin.css
+│       └── 一覧.md
+├── デザイン見本集/
+│   ├── .gitkeep
+│   ├── README.md
+│   ├── プレビュー/
+│   │   ├── academic.png
+│   │   ├── business.png
+│   │   ├── learning.png
+│   │   ├── natural.png
+│   │   ├── theme1_base.png
+│   │   └── theme2_lin.png
+│   ├── 共通原稿.json
+│   └── 追加部品.json
+├── デザイン選択基準/
+│   └── .gitkeep
+├── レイアウト部品集/
+│   ├── 写真中心/
+│   │   └── .gitkeep
+│   ├── 図解/
+│   │   └── .gitkeep
+│   ├── 引用/
+│   │   └── .gitkeep
+│   ├── 数値強調/
+│   │   └── .gitkeep
+│   └── 比較/
+│       └── .gitkeep
+├── 制作ルール/
+│   ├── 原稿変換/
+│   │   └── .gitkeep
+│   ├── 対話方法/
+│   │   └── .gitkeep
+│   ├── 情報密度/
+│   │   └── .gitkeep
+│   └── 発表構成/
+│       └── .gitkeep
+├── 品質検査プログラム/
+│   └── .gitkeep
+└── 評価・検証用データ/
+    ├── .gitkeep
+    └── 判定例.json
+```
+
+</details>
+
 ## ローカル導入
 
 Node.js 22以上、npm、Chrome系ブラウザ、日本語フォントを使用します。このフォルダを個人用スキルの marp-slide-creator に配置し、フォルダ内で次を実行します。既に依存パッケージがある場合の再導入は不要です。
