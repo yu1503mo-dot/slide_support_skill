@@ -1,3 +1,4 @@
+import {extraLayouts,extraPart} from './layouts-extra.mjs'
 import {profile,mark} from './typography.mjs'
 import {readFileSync} from 'node:fs'
 export const levels={'投影用':[50,34,28,44,72,56,48,6,4,3,3],'配布・閲覧用':[40,26,22,34,56,44,36,10,7,5,4],'投影・配布兼用':[48,32,26,42,64,48,40,7,5,4,3]}
@@ -13,6 +14,7 @@ function table(rows){
 }
 function part(p,modern=false){
   const items=p.items??[],type=p.layout
+  if(extraLayouts.includes(type))return extraPart(p,{div,text,table,check})
   if(['L01','L02','L06'].includes(type)){
     check(type==='L06'?items.length===3:type==='L01'?items.length===2:[1,2].includes(items.length),type+' 項目数')
     const share=p.share??50
@@ -46,7 +48,7 @@ export function deck(plan){
  const {theme,level,pages}=plan
  check(/^[\w-]+$/.test(theme)&&Object.hasOwn(levels,level)&&pages.length,'テーマ・変換レベル・ページを指定')
  const [h,b,n,v,x,y,g]=levels[level]
- const css=readFileSync(new URL('layout.css',import.meta.url),'utf8')
+ const css=readFileSync(new URL('layout.css',import.meta.url),'utf8')+(pages.some(p=>extraLayouts.includes(p.layout))?'\n'+readFileSync(new URL('layouts-extra.css',import.meta.url),'utf8'):'')
  const modern=plan.typography==='v1'
  check(plan.typography==null||modern,'未対応の文字設定')
  const rules=modern?profile(plan):null

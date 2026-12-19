@@ -1,0 +1,27 @@
+.vpage .lx{--line:color-mix(in srgb,var(--hi) 33%,transparent);--tint:color-mix(in srgb,var(--hi) 7%,transparent);display:flex;flex-direction:column;gap:var(--fit-gap,22px)}
+.lx .vlabel{line-height:1.32;text-wrap:balance}
+.lx .vtext{line-height:1.42;text-wrap:pretty}
+.lx .lxentry{display:flex;flex-direction:column;gap:12px}
+.lx.lxagenda{width:90%;align-self:center;gap:6px}
+.lxstep{padding:8px 26px;border-inline-start:6px solid var(--line)}
+.lxhere{background:var(--tint);border-color:var(--hi);font-weight:bold;color:var(--hi)}
+.lxbullet{position:relative;padding-left:1.12em;margin-top:6px}
+.lxbullet:before{content:"";position:absolute;left:.25em;top:.6em;width:.19em;height:.19em;border-radius:100%;background:var(--hi)}
+.lx.lxrows{gap:0}
+.lxrows .lxentry{display:grid;grid-template-columns:26% 1fr;gap:var(--g);align-items:baseline;padding:16px 0;border-bottom:2px solid var(--line)}
+.lxformula,.lxparent{background:var(--tint);padding:22px 32px;text-align:center}
+.lxformula{border-block:2px solid var(--line);margin:12px 0}
+.lx .lxentries{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:var(--g)}
+.lxprocess .lxentry{position:relative;border-top:5px solid var(--hi);padding-top:16px}
+.lxprocess .lxentry:not(:last-child):after{position:absolute;content:"";top:24px;right:calc(var(--g) / -2 + 2px);width:12px;height:12px;border-top:4px solid var(--hi);border-right:4px solid var(--hi);transform:rotate(45deg)}
+.lxresult{padding:18px 26px;border-left:7px solid var(--hi);background:var(--tint);margin-top:8px}
+.lxgrid .lxentries{grid-template-columns:1fr 1fr;grid-auto-flow:row;row-gap:26px}
+.lxgrid .lxentry{border-top:2px solid var(--line);padding-top:12px}
+.lxtable .vrow{padding:6px 0;border-color:var(--line)}
+.lxtable .vhead{border-bottom:3px solid var(--hi)}
+.lx.lxfork{gap:0}
+.lxfork .lxparent{align-self:center;font-weight:bold}
+.lxfork .lxentries{position:relative;padding-top:54px;text-align:center}
+.lxfork .lxentries:before,.lxfork .lxentries:after{content:"";position:absolute;top:0;height:26px;left:50%;border-left:3px solid var(--hi)}
+.lxfork .lxentries:after{top:26px;left:calc(25% - var(--g)/4);right:calc(25% - var(--g)/4);border-top:3px solid var(--hi);border-right:3px solid var(--hi)}
+section[data-theme="natural"] .lx .vtext,section[data-theme="natural"] .lx .vlabel{line-height:1.56}
