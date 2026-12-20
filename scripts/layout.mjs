@@ -1,3 +1,4 @@
+import {studyIds,studyPart} from './layouts-study.mjs'
 import {extraLayouts,extraPart} from './layouts-extra.mjs'
 import {profile,mark} from './typography.mjs'
 import {readFileSync} from 'node:fs'
@@ -14,6 +15,13 @@ function table(rows){
 }
 function part(p,modern=false){
   const items=p.items??[],type=p.layout
+  if(studyIds.includes(type)){
+    const charts=type==='L18'?2:['L17','L19'].includes(type)?1:0
+    if(charts){
+      check((p.figureCount==null||p.figureCount>=charts)&&({低:1,中:2,高:3}[p.density]??3)>=charts,'図表数と密度を確認')
+    }
+    return studyPart(p,{div,text,check,escape})
+  }
   if(extraLayouts.includes(type))return extraPart(p,{div,text,table,check})
   if(['L01','L02','L06'].includes(type)){
     check(type==='L06'?items.length===3:type==='L01'?items.length===2:[1,2].includes(items.length),type+' 項目数')
@@ -52,6 +60,7 @@ export function deck(plan){
  const modern=plan.typography==='v1'
  check(plan.typography==null||modern,'未対応の文字設定')
  const rules=modern?profile(plan):null
+ const studyCSS=pages.some(p=>studyIds.includes(p.layout))?'\n'+readFileSync(new URL('layouts-study.css',import.meta.url),'utf8'):''
  const answers=new Map()
  const slides=pages.map((p,i)=>{
    if(p.layout==='L05Q'){
@@ -75,6 +84,6 @@ export function deck(plan){
    }
    return div('vpage '+p.layout+(p.vertical?' vertical':''),(!inside?text('vtitle',title):'')+body+note(p.note),'data-page="'+(i+1)+'"')
  })
- return ['---','marp: true','theme: '+theme,'size: 16:9','paginate: false','---','','<style>',css+(modern?'\nsection .vpage[data-fit],.vpage[data-fit] .vmain,.vpage[data-fit] .vsub{gap:var(--fit-gap,24px)}':''),
+ return ['---','marp: true','theme: '+theme,'size: 16:9','paginate: false','---','','<style>',css+studyCSS+(modern?'\nsection .vpage[data-fit],.vpage[data-fit] .vmain,.vpage[data-fit] .vsub{gap:var(--fit-gap,24px)}':''),
  'section .vpage{--h:'+h+'px;--b:'+b+'px;--n:'+n+'px;--v:'+v+'px;--x:'+x+'px;--y:'+y+'px;--g:'+g+'px}', '</style>','',slides.join('\n\n---\n\n'),''].join('\n')
 }
