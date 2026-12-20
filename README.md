@@ -59,7 +59,7 @@ slide_support_skill/
 ```
 
 <details>
-<summary>全86ファイルの配置を見る</summary>
+<summary>全91ファイルの配置を見る</summary>
 
 `.gitkeep` は空のフォルダをGitで管理するためのファイルです。
 
@@ -91,6 +91,7 @@ slide_support_skill/
 │   ├── dialogue.md
 │   ├── education.md
 │   ├── layouts-extra.md
+│   ├── layouts-study.md
 │   ├── production.md
 │   ├── render.md
 │   ├── research.md
@@ -109,6 +110,8 @@ slide_support_skill/
 │   ├── layout.mjs
 │   ├── layouts-extra.css
 │   ├── layouts-extra.mjs
+│   ├── layouts-study.css
+│   ├── layouts-study.mjs
 │   ├── render.mjs
 │   ├── samples.mjs
 │   ├── themes.mjs
@@ -117,6 +120,7 @@ slide_support_skill/
 │   ├── archive.test.mjs
 │   ├── design.test.mjs
 │   ├── layouts-extra.test.mjs
+│   ├── layouts-study.test.mjs
 │   ├── render.test.mjs
 │   ├── typography.test.mjs
 │   └── v2.test.mjs
@@ -156,6 +160,7 @@ slide_support_skill/
 │   │   ├── theme1_base.png
 │   │   └── theme2_lin.png
 │   ├── 共通原稿.json
+│   ├── 研究と報告.json
 │   └── 追加部品.json
 ├── デザイン選択基準/
 │   └── .gitkeep
