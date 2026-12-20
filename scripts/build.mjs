@@ -1,3 +1,4 @@
+import {choose} from './layout-choice.mjs'
 import {createHash} from 'node:crypto'
 import {figure} from './figures.mjs'
 import {deck,check} from './layout.mjs'
@@ -64,6 +65,9 @@ function build(project) {
   const v2=plan.version===2
   if(v2){
     if(plan.count!=null)check(plan.count===plan.pages.length,'指定枚数と不一致')
+    if(plan.pages.some(p=>p.layout==='auto')){
+      plan.pages=choose(plan,hasSpeech?read(speech):'',work)
+    }
     for(const [i,p] of plan.pages.entries()){
       p.title ||= p.question||p.answer||p.point
       check(p.reasoning,'採用理由が必要 p.'+(i+1))

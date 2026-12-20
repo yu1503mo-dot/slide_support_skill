@@ -127,9 +127,9 @@ try {
       return [...new Set(errors)]
     }, [name])
     for (const issue of issues) warnings.push('Slide ' + (i + 1) + ': ' + issue)
-    await slide.screenshot({ path: join(out, stem + '-' + (i + 1) + '.png') })
+    if(!process.argv.includes('--probe'))await slide.screenshot({ path: join(out, stem + '-' + (i + 1) + '.png') })
   }
-  await page.pdf({ path: join(out, stem + '.pdf'), printBackground: true, preferCSSPageSize: true })
+  if(!process.argv.includes('--probe'))await page.pdf({ path: join(out, stem + '.pdf'), printBackground: true, preferCSSPageSize: true })
   const report = { count: slides.length, warnings }
   if(level)report.pages=pages
   writeFileSync(join(out, stem + '.json'), JSON.stringify(report, null, 2))
