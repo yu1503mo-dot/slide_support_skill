@@ -18,39 +18,57 @@
 
 新規制作のPDF照合には Python と pypdfium2・Pillow が必要です。SLIDE_PYTHON で利用するPythonを指定できます。未指定時は手元のCodex用Python、次にpythonを探します。
 
+<!-- inventory:start -->
+
 ## 配置
 
-スキルの使い方は [SKILL.md](SKILL.md)、制作手順は [references/production.md](references/production.md) にあります。スライドの生成は [scripts/build.mjs](scripts/build.mjs)、品質検査は [scripts/audit.mjs](scripts/audit.mjs) が担当します。
+[SKILL.md](SKILL.md) ｜ [references/production.md](references/production.md) ｜ [scripts/build.mjs](scripts/build.mjs) ｜ [scripts/audit.mjs](scripts/audit.mjs)
 
 ```text
 slide_support_skill/
+├── .github/  READMEの自動更新
+├── .gitignore
+├── LICENSE
 ├── README.md
-├── SKILL.md                    Codexが参照する指示
-├── agents/openai.yaml          スキルの表示設定
-├── references/                 対話・設計・制作・保管の手順
-├── examples/demo.md            描画を試すための原稿
-├── scripts/                    生成・描画・検査のプログラム
-│   ├── build.mjs               案件の再生成
-│   ├── render.mjs              Marp原稿の描画
-│   ├── audit.mjs               品質検査
-│   ├── compare.py              PDFの照合
-│   └── themes.mjs              テーマの確認と見本の生成
-├── assets/themes/              CSSとライセンス
-├── デザインテーマ集/           用途別のCSSと一覧
-├── デザイン見本集/             共通原稿とテーマ別のプレビュー
-├── 評価・検証用データ/         判定例.json
-├── tests/                      自動テスト
-├── package.json                実行コマンドと依存パッケージ
-└── package-lock.json           依存パッケージのバージョンを固定
+├── SKILL.md  Codexが参照する指示
+├── agents/
+│   └── openai.yaml  スキルの表示設定
+├── assets/
+│   └── themes/  CSSとライセンス
+├── examples/
+│   └── demo.md  描画を試すための原稿
+├── package-lock.json  依存パッケージのバージョンを固定
+├── package.json  実行コマンドと依存パッケージ
+├── references/  対話・設計・制作・保管の手順
+├── scripts/  生成・描画・検査のプログラム
+│   ├── audit.mjs  品質検査
+│   ├── build.mjs  案件の再生成
+│   ├── compare.py  PDFの照合
+│   ├── render.mjs  Marp原稿の描画
+│   └── themes.mjs  テーマの確認と見本の生成
+├── tests/  自動テスト
+├── スライド生成プログラム/
+├── デザインテーマ集/  用途別のCSSと一覧
+├── デザイン見本集/  共通原稿とテーマ別のプレビュー
+├── デザイン選択基準/
+├── レイアウト部品集/
+├── 制作ルール/
+├── 品質検査プログラム/
+└── 評価・検証用データ/
+    └── 判定例.json  検査の判定例
 ```
 
 <details>
-<summary>すべてのファイルとフォルダの配置を見る</summary>
+<summary>全86ファイルの配置を見る</summary>
 
-`.gitkeep` は空のフォルダをGitで管理するためのファイルです。`スライド生成プログラム/` と `品質検査プログラム/` は現在このファイルのみで、実行用のコードは `scripts/` にあります。
+`.gitkeep` は空のフォルダをGitで管理するためのファイルです。
 
 ```text
 slide_support_skill/
+├── .github/
+│   ├── update_readme.py
+│   └── workflows/
+│       └── readme.yml
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -169,6 +187,10 @@ slide_support_skill/
 ```
 
 </details>
+
+<!-- inventory:end -->
+
+一覧と配置図は、`main` への反映後に [GitHub Actions](.github/workflows/readme.yml) が更新します。
 
 ## ローカル導入
 
